@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VLE Híbrido 2027</title>
+<meta name="claude:search" content="Web inmersiva de estilo premiado, pensada para móvil, sobre la versión híbrida del monovolumen Mercedes-Benz VLE y la predicción de su fecha de lanzamiento. Con fotos oficiales a pantalla completa, el coche gira al hacer scroll o al arrastrarlo, pistas tocables sobre las fotos, comparador ligero contra enchufable, cuenta atrás, carrusel de lo que dice cada medio y estrategia de la marca. Parecida a una landing de lanzamiento de coche o un microsite de Awwwards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: car launch microsite at night, theatrical, confident
+   IDEA a showroom reveal: the car under lights, turntable spin, spec plate, launch date on the wall
+   PICTURE official VLE photos full-bleed; scroll/drag turntable from front to rear
+   COLOUR showroom black, white ink, fuel red, charge blue, steel grey
+   TYPE Archivo expanded 900 + Inter
+   LAYOUT phone first: one full-screen scene per section, sticky stages for the spin and the date; desktop widens the same scenes */
+:root{color-scheme:dark;--bg:#07080a;--ink:#f4f5f7;--mute:#8d939d;--line:#1e2126;--card:#101216;--fuel:#ff3b30;--ev:#3d7bff;--steel:#c9ccd2;--sa:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+.d{font-family:Archivo,Inter,sans-serif;font-stretch:125%;font-weight:900;letter-spacing:-.035em;line-height:.9}
+.pad{padding-inline:max(20px,5vw,var(--sa))}
+.mute{color:var(--mute)}
+.rv{transition:opacity .9s cubic-bezier(.2,.7,0,1),transform .9s cubic-bezier(.2,.7,0,1)}
+.js .rv:not(.in){opacity:0;transform:perspective(900px) translateY(60px) rotateX(-18deg)}
+.rv{transform-origin:50% 0}
+.w3 {display:inline-block;perspective:600px}
+.w3 > b{display:inline-block;font-weight:inherit;transform-origin:50% 100%;transition:transform 1s cubic-bezier(.2,.8,0,1),opacity 1s;transition-delay:calc(var(--i)*70ms)}
+.js h2.d:not(.in) .w3 > b{transform:rotateX(-95deg) translateY(30%);opacity:0}
+[data-tilt]{transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,0,1);will-change:transform}
+[data-tilt].live{transition:transform .08s linear}
+.glare{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(60% 60% at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.22),transparent 60%);opacity:0;transition:opacity .4s;z-index:3}
+.live .glare{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv:not(.in){opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+#bar{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--fuel);transform-origin:0 50%;transform:scaleX(0);z-index:50}
+.top{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top,0px)) max(20px,5vw) 12px;background:rgba(7,8,10,.62);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{font:900 15px Archivo,sans-serif;font-stretch:125%;letter-spacing:-.01em;text-decoration:none;color:#fff}
+.chip{font-size:13px;font-weight:600;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:9px 15px;background:rgba(255,255,255,.08);text-decoration:none;min-height:38px;display:inline-flex;align-items:center}
+.chip[aria-pressed=true]{background:var(--fuel);border-color:var(--fuel)}
+#intro{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;animation:introOut .7s cubic-bezier(.7,0,.2,1) 1.6s forwards}
+#intro .d{font-size:clamp(64px,20vw,180px);font-variant-numeric:tabular-nums}
+#intro small{display:block;text-align:center;color:var(--mute);font-size:14px;margin-top:10px}
+@keyframes introOut{to{transform:translateY(-100%);visibility:hidden}}
+#coin{position:fixed;left:0;top:0;z-index:45;width:78px;height:78px;perspective:500px;touch-action:none;cursor:grab;will-change:transform}
+#coin:active{cursor:grabbing}
+#coin .c{position:absolute;inset:0;transform-style:preserve-3d;animation:cspin 7s linear infinite}
+#coin.flip .c{animation:cflip .9s cubic-bezier(.2,.8,0,1)}
+@keyframes cspin{from{transform:rotateY(0) rotateX(8deg)}to{transform:rotateY(360deg) rotateX(8deg)}}
+@keyframes cflip{from{transform:rotateY(0) rotateX(0)}to{transform:rotateY(720deg) rotateX(360deg)}}
+#coin .s{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 -8px 16px rgba(0,0,0,.35),0 14px 30px -8px rgba(0,0,0,.8)}
+#coin .s1{background:radial-gradient(circle at 32% 28%,#ff8a80,#ff3b30 45%,#a3150e)}
+#coin .s2{background:radial-gradient(circle at 32% 28%,#9ab9ff,#3d7bff 45%,#173c9c);transform:rotateY(180deg)}
+#coin .s b{font:900 30px Archivo,sans-serif;font-stretch:125%;color:#fff;letter-spacing:-.04em;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+#coin .s small{position:absolute;bottom:13px;font:700 9px Inter,sans-serif;color:rgba(255,255,255,.9);letter-spacing:.02em}
+#coin .edge{position:absolute;inset:2px;border-radius:50%;background:#7a0d08;transform:translateZ(-3px)}
+#coin .tip{position:absolute;right:86px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:12px;font-weight:600;background:#fff;color:#000;padding:6px 10px;border-radius:99px;opacity:0;transition:opacity .4s;pointer-events:none}
+#coin.hi .tip{opacity:1}
+</style>
+<div id="coin" role="button" tabindex="0" aria-label="Moneda híbrida: arrástrala o tócala para girarla"><div class="c"><div class="edge"></div><div class="s s1"><b>H</b><small>gasolina</small></div><div class="s s2"><b>⚡</b><small>enchufe</small></div></div><span class="tip">Arrástrame</span></div>
+<div id="bar"></div>
+<div id="intro" aria-hidden="true"><div><div class="d" id="ld">00</div><small>Encendiendo el showroom</small></div></div>
+<header class="top"><a class="logo" href="#top">VLE · H</a><span style="display:flex;gap:8px"><button class="chip" id="gyro" aria-pressed="false">3D</button><a class="chip" href="#fecha" id="chipd">15.06.27</a></span></header>
+
+<style>
+.hero{position:relative;height:100svh;min-height:600px;overflow:hidden;perspective:1200px}
+.ht{transform-style:preserve-3d}
+.hero .ph{position:absolute;inset:0;will-change:transform}
+.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:42% 60%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,10,.55) 0%,rgba(7,8,10,0) 30%,rgba(7,8,10,0) 50%,rgba(7,8,10,.95) 100%)}
+.ht{position:absolute;left:0;right:0;bottom:calc(32px + env(safe-area-inset-bottom,0px));z-index:2}
+.ht h1{margin:0;font-size:clamp(58px,16vw,190px)}
+.ht h1 span{display:block;overflow:hidden;padding-bottom:.04em}
+.ht h1 i{display:block;font-style:normal;transform:translateY(105%);animation:up 1.1s cubic-bezier(.2,.8,0,1) forwards}
+.ht h1 span:nth-child(2) i{animation-delay:1.95s;color:var(--fuel)}
+.ht h1 span:nth-child(1) i{animation-delay:1.85s}
+.ht h1 span:nth-child(3) i{animation-delay:2.05s}
+@keyframes up{to{transform:none}}
+.ht p{max-width:30ch;margin:18px 0 0;font-size:17px;color:#d5d8dd;opacity:0;animation:fade .8s 2.4s forwards}
+@keyframes fade{to{opacity:1}}
+.scroll{display:flex;align-items:center;gap:10px;margin-top:22px;font-size:13px;color:var(--mute);opacity:0;animation:fade .8s 2.6s forwards}
+.scroll b{width:1px;height:34px;background:linear-gradient(var(--ink),transparent);animation:drip 1.6s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+</style>
+<section class="hero" id="top">
+<div class="ph" id="heroPh"><img src="img/front.webp" alt="Mercedes-Benz VLE azul de frente en un estudio" fetchpriority="high"></div>
+<div class="ht pad" id="ht">
+<h1 class="d"><span><i>El VLE</i></span><span><i>híbrido</i></span><span><i>ya rueda.</i></span></h1>
+<p>Mercedes no lo ha anunciado. Las fotos espía, sí. Baja y te cuento cuándo llega.</p>
+<div class="scroll"><b></b>Desliza</div>
+</div>
+</section>
+
+<style>
+.marq{overflow:hidden;border-block:1px solid var(--line);padding:16px 0;white-space:nowrap}
+.marq div{display:inline-flex;gap:40px;animation:mq 22s linear infinite;font:800 clamp(28px,6vw,56px) Archivo,sans-serif;font-stretch:125%;letter-spacing:-.03em}
+.marq em{font-style:normal;color:var(--fuel)}
+@keyframes mq{to{transform:translateX(-50%)}}
+</style>
+<div class="marq" aria-hidden="true"><div><span>Gasolina</span><em>+</em><span>Enchufe</span><em>+</em><span>VAN.CA</span><em>+</em><span>2027</span><em>+</em><span>Gasolina</span><em>+</em><span>Enchufe</span><em>+</em><span>VAN.CA</span><em>+</em><span>2027</span><em>+</em></div></div>
+
+<style>
+.spin{height:320svh;position:relative}
+.stick{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;padding-top:calc(76px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.spin h2,.sec h2{margin:0;font-size:clamp(40px,10vw,96px)}
+.stage{position:relative;perspective:1400px;display:grid;place-items:center;touch-action:pan-y;cursor:grab}
+.stage:active{cursor:grabbing}
+.car{position:relative;width:min(100%,1100px);aspect-ratio:16/10;}
+@media(max-width:700px){.stage{padding-inline:0}.car{width:118vw;margin-inline:-9vw;aspect-ratio:4/3}}
+.car{transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.9)}
+.face img{width:100%;height:100%;object-fit:cover}
+.face.f img{object-position:42% 60%}
+.face.b{transform:rotateY(180deg)}
+.face{-webkit-box-reflect:below 14px linear-gradient(transparent 62%,rgba(255,255,255,.22))}
+.face::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.28) 48%,transparent 62%);transform:translateX(var(--sw,-120%));mix-blend-mode:screen}
+.stage::before{content:"";position:absolute;left:50%;top:58%;width:90%;height:40%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(61,123,255,.28),transparent);filter:blur(10px);pointer-events:none}
+.ring{position:absolute;left:50%;bottom:6%;width:115%;aspect-ratio:5/1;transform:translateX(-50%);border-radius:50%;border:1px solid rgba(255,255,255,.18);pointer-events:none}
+.ring::after{content:"";position:absolute;inset:18%;border-radius:50%;border:1px dashed rgba(255,255,255,.12)}
+.hud{display:flex;justify-content:space-between;align-items:end;gap:16px}
+.deg{font-size:clamp(56px,14vw,120px);font-variant-numeric:tabular-nums}
+.hud small{display:block;font-size:14px;color:var(--mute);text-align:right;max-width:20ch}
+.hint{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:8px}
+.hint svg{animation:sway 1.6s ease-in-out infinite}
+@keyframes sway{50%{transform:translateX(8px)}}
+</style>
+<section class="spin" id="spin">
+<div class="stick">
+<div class="pad"><h2 class="d">Dale una<br>vuelta.</h2><div class="hint"><svg width="34" height="14" viewBox="0 0 34 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h30M26 1l6 6-6 6"/></svg>Baja o arrástralo con el dedo</div></div>
+<div class="stage pad" id="stage">
+<div class="ring"></div>
+<div class="car" id="car">
+<div class="face f"><img src="img/front.webp" alt="VLE visto de frente" loading="lazy"></div>
+<div class="face b"><img src="img/rear.webp" alt="VLE visto desde atrás" loading="lazy"></div>
+</div>
+</div>
+<div class="hud pad"><div class="d deg" id="deg">0°</div><small id="side">Frontal. Aquí el híbrido llevará la parrilla abierta.</small></div>
+</div>
+</section>
+
+<style>
+.sec{padding-block:clamp(72px,12vw,140px)}
+.lede{font-size:18px;color:#c4c8ce;max-width:40ch;margin:18px 0 0}
+.tabs{display:inline-flex;margin-top:28px;background:var(--card);border-radius:99px;padding:4px;border:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:11px 20px;border-radius:99px;font-weight:600;font-size:15px;min-height:44px;transition:background .3s,color .3s}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.shot{position:relative;margin-top:20px;border-radius:18px;overflow:hidden;aspect-ratio:4/3;background:#111}
+.shot img{width:100%;height:100%;object-fit:cover;transition:opacity .5s,transform 1.2s cubic-bezier(.2,.7,0,1)}
+.shot img.hide{opacity:0;transform:scale(1.06)}
+.shot img+img{position:absolute;inset:0}
+.hs{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;border:0;background:none;display:grid;place-items:center;transition:opacity .4s,transform .4s}
+.hs.off{opacity:0;transform:scale(.4);pointer-events:none}
+.hs::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--c,#fff);animation:ping 2s infinite}
+.hs::after{content:attr(data-n);position:relative;width:30px;height:30px;border-radius:50%;background:var(--c,#fff);color:var(--tc,#000);font:700 14px Inter;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+@keyframes ping{0%{transform:scale(.8);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;background:#14161a;border-radius:22px 22px 0 0;padding:14px max(22px,5vw) calc(28px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .5s cubic-bezier(.2,.8,0,1);max-width:640px;margin-inline:auto;border:1px solid var(--line)}
+.sheet.on{transform:none}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:#3a3e46;margin:0 auto 18px}
+.sheet h3{margin:0 0 8px;font-size:30px;padding-right:52px}
+.sheet p{margin:0;color:#c4c8ce;font-size:16px}
+.sheet button{position:absolute;right:16px;top:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;font-size:20px}
+.scrim{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .4s}
+.scrim.on{opacity:1;pointer-events:auto}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+</style>
+<section class="sec pad" id="pistas">
+<h2 class="d rv">Cuatro<br>pistas.</h2>
+<p class="lede rv">Entre septiembre y octubre de 2026 cazaron un VLE igual por fuera que el eléctrico. Menos en esto. Toca los puntos.</p>
+<div class="tabs rv" role="tablist"><button role="tab" aria-selected="true" data-v="f" id="tf">Delante</button><button role="tab" aria-selected="false" data-v="r" id="tr">Detrás</button></div>
+<div class="shot rv" id="shot" data-tilt><i class="glare"></i>
+<img src="img/studio.webp" alt="VLE negro de frente" id="imF" loading="lazy" style="object-position:50% 60%">
+<img src="img/rear.webp" alt="VLE azul desde atrás" id="imR" class="hide" loading="lazy">
+<button class="hs" data-v="f" data-k="0" data-n="1" style="left:45%;top:66%" aria-label="Pista 1, parrilla"></button>
+<button class="hs" data-v="f" data-k="2" data-n="3" style="left:86%;top:14%;--c:var(--ev);--tc:#fff" aria-label="Pista 3, toma de carga en el lado derecho"></button>
+<button class="hs off" data-v="r" data-k="1" data-n="2" style="left:61%;top:47%;--c:var(--fuel);--tc:#fff" aria-label="Pista 2, tapa de gasolina"></button>
+<button class="hs off" data-v="r" data-k="3" data-n="4" style="left:80%;top:84%" aria-label="Pista 4, escape"></button>
+</div>
+<p class="note">Fotos oficiales del VLE eléctrico. Los puntos marcan dónde aparecen las pistas en el prototipo híbrido.</p>
+</section>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab"></div><button id="shX" aria-label="Cerrar">×</button><h3 class="d" id="shT"></h3><p id="shP"></p></div>
+
+<style>
+.cmp{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#000;border-radius:14px;padding:4px;position:relative}
+.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:11px;background:var(--fuel);transition:transform .5s cubic-bezier(.2,.8,0,1)}
+.seg.r i{transform:translateX(100%);background:var(--ink)}
+.seg button{position:relative;z-index:1;border:0;background:none;padding:14px 8px;font-weight:700;font-size:15px;min-height:48px;transition:color .4s}
+.seg.r button:last-of-type{color:#000}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);margin-top:20px;border-radius:14px;overflow:hidden}
+.specs div{background:var(--card);padding:18px 16px}
+.specs small{display:block;color:var(--mute);font-size:13px}
+.specs b{display:block;font:900 clamp(26px,7vw,40px) Archivo,sans-serif;font-stretch:118%;letter-spacing:-.03em;margin-top:4px;font-variant-numeric:tabular-nums}
+.verd{margin-top:18px;font-size:15px;color:#c4c8ce;min-height:3em}
+.verd strong{color:var(--ink)}
+</style>
+<section class="sec pad" id="tipo" style="padding-top:0">
+<h2 class="d rv">¿Ligero o<br>enchufable?</h2>
+<div class="cmp rv" data-tilt style="position:relative"><i class="glare"></i>
+<div class="seg r" id="seg"><i></i><button data-m="m">Híbrido ligero</button><button data-m="p">Enchufable</button></div>
+<div class="specs"><div><small>Enchufe</small><b id="s1">Sí</b></div><div><small>Km en eléctrico</small><b id="s2">~100</b></div><div><small>Motor</small><b id="s3">Gasolina</b></div><div><small>Lo dicen</small><b id="s4">3 medios</b></div></div>
+<p class="verd" id="verd"></p>
+</div>
+</section>
+
+<style>
+.date{height:280svh;position:relative}
+.date .stick{grid-template-rows:auto 1fr auto;background:radial-gradient(90% 60% at 50% 55%,#2a0b0a 0%,var(--bg) 70%)}
+.big{display:grid;align-content:center;justify-items:start;gap:0;perspective:900px}
+.big .d{transform-origin:50% 100%}
+.big .d{font-size:clamp(90px,26vw,300px);line-height:.82;will-change:transform}
+.big .d:nth-child(1){color:var(--fuel)}
+.big small{font-size:15px;color:var(--mute);margin-top:18px}
+.cd{display:flex;gap:18px;flex-wrap:wrap}
+.cd div{min-width:70px}
+.cd b{display:block;font:900 clamp(34px,9vw,56px) Archivo,sans-serif;font-stretch:118%;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.cd small{font-size:13px;color:var(--mute)}
+</style>
+<section class="date" id="fecha">
+<div class="stick">
+<div class="pad"><div class="mute" style="font-size:15px;font-weight:600">Mi predicción · presentación del VLE híbrido</div></div>
+<div class="big pad" id="big"><div class="d" id="b1">15</div><div class="d" id="b2">junio</div><div class="d" id="b3">2027</div><small>Martes. Estreno online, como el eléctrico.</small></div>
+<div class="cd pad" id="cd"><div><b id="cdD">—</b><small>días</small></div><div><b id="cdH">—</b><small>horas</small></div><div><b id="cdM">—</b><small>min</small></div><div><b id="cdS">—</b><small>seg</small></div></div>
+</div>
+</section>
+
+<style>
+.plan{list-style:none;margin:36px 0 0;padding:0;border-top:1px solid var(--line)}
+.plan li{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:24px 0;border-bottom:1px solid var(--line)}
+.plan .k{font-size:14px;color:var(--mute);font-weight:600}
+.plan .v{font:900 clamp(30px,7vw,54px) Archivo,sans-serif;font-stretch:118%;letter-spacing:-.03em;line-height:1}
+.plan p{margin:6px 0 0;color:#c4c8ce;max-width:56ch}
+.plan .hot .v{color:var(--fuel)}
+@media(min-width:800px){.plan li{grid-template-columns:240px minmax(0,1fr);align-items:baseline}}
+</style>
+<section class="sec pad" id="tal">
+<h2 class="d rv">Mi predicción,<br>tal cual.</h2>
+<ol class="plan">
+<li class="rv hot"><span class="k">Presentación del VLE híbrido</span><div><div class="v">Martes 15 de junio de 2027</div><p>En un estreno online. Mercedes suele estrenar en martes, como hizo con el VLE. El margen realista va de junio a septiembre, y en septiembre podría presentarlo en el Salón de Múnich, que es su salón de casa.</p></div></li>
+<li class="rv"><span class="k">Pedidos</span><div><div class="v">Septiembre de 2027</div><p>Se abrirían hacia esa fecha.</p></div></li>
+<li class="rv"><span class="k">Primeras entregas en España</span><div><div class="v">Nov 2027 – feb 2028</div><p>Coincide con lo que espera JESMB, el blog alemán de Mercedes.</p></div></li>
+<li class="rv"><span class="k">VLS híbrido</span><div><div class="v">No antes de 2028</div><p>Y puede que no exista nunca. El Maybach VLS se venderá solo como eléctrico, y el VLS normal saldrá primero en eléctrico a mediados de 2027.</p></div></li>
+</ol>
+</section>
+
+<style>
+.car-x{perspective:1000px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:28px max(20px,5vw) 10px;scrollbar-width:none;scroll-padding-inline:max(20px,5vw)}
+.car-x::-webkit-scrollbar{display:none}
+.mc{will-change:transform;flex:0 0 min(82vw,360px);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px;transition:transform .4s}
+.mc:active{transform:scale(.98)}
+.mc.me{background:var(--fuel);border-color:var(--fuel)}
+.mc .who{font:900 28px Archivo,sans-serif;font-stretch:118%;letter-spacing:-.03em}
+.mc .where{font-size:13px;color:var(--mute)}
+.mc.me .where{color:#ffd9d6}
+.mc p{margin:0;font-size:15px;color:#c4c8ce}
+.mc.me p{color:#fff}
+.tl{position:relative;height:44px;margin-top:auto;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),rgba(255,255,255,.1) calc(25% - 1px) 25%)}
+.tl span{position:absolute;height:14px;border-radius:3px}
+.tl .r{top:4px;background:var(--ev)}
+.tl .x{bottom:4px;background:var(--steel)}
+.mc.me .tl .r{background:#fff}.mc.me .tl .x{background:#000}
+.ax{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.mc.me .ax{color:#ffd9d6}
+.nav2{display:flex;gap:10px;padding:8px max(20px,5vw) 0}
+.nav2 button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px}
+.lg{display:flex;gap:18px;font-size:13px;color:var(--mute);padding:0 max(20px,5vw);margin-top:16px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+</style>
+<section class="sec" id="medios" style="padding-bottom:40px">
+<div class="pad"><h2 class="d rv">Lo que dice<br>cada medio.</h2><p class="lede rv">Desliza. Todos apuntan a 2027.</p></div>
+<div class="lg"><span><i style="background:var(--ev)"></i>Presentación</span><span><i style="background:var(--steel)"></i>Entregas</span></div>
+<div class="car-x" id="cx"></div>
+<div class="nav2"><button id="pv" aria-label="Anterior">←</button><button id="nx" aria-label="Siguiente">→</button></div>
+</section>
+
+<style>
+.why{display:grid;gap:12px;margin-top:32px}
+.w{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.w button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px;border:0;background:none;text-align:left;min-height:72px}
+.w .t{font:900 clamp(22px,5.5vw,32px) Archivo,sans-serif;font-stretch:118%;letter-spacing:-.03em}
+.w .pl{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:transform .5s,background .3s;font-size:20px}
+.w.on .pl{transform:rotate(45deg);background:var(--fuel);border-color:var(--fuel)}
+.w .bd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.8,0,1)}
+.w.on .bd{grid-template-rows:1fr}
+.w .bd>div{overflow:hidden}
+.w .bd p{margin:0;padding:0 22px 22px;color:#c4c8ce}
+@media(min-width:900px){.why{grid-template-columns:1fr 1fr}}
+</style>
+<section class="sec pad" id="por">
+<h2 class="d rv">Por qué no<br>tiene prisa.</h2>
+<p class="lede rv">Toca cada razón.</p>
+<div class="why">
+<div class="w rv on"><button aria-expanded="true"><span class="t">Las multas de CO₂</span><span class="pl">+</span></button><div class="bd"><div><p>La UE calcula los límites de CO₂ como media de 2025 a 2027. A Mercedes le conviene vender VLE eléctricos todo 2027 y no quitarles ventas con un híbrido. Mientras tanto, la V-Class actual cubre a quien quiere gasolina o diésel.</p></div></div></div>
+<div class="w rv"><button aria-expanded="false"><span class="t">El eléctrico va tarde</span><span class="pl">+</span></button><div class="bd"><div><p>La fabricación en Vitoria va más lenta de lo previsto por controles de calidad, aunque Mercedes mantiene las primeras entregas para finales de 2026. Antes de abrir otra línea tiene que resolver esto.</p></div></div></div>
+<div class="w rv"><button aria-expanded="false"><span class="t">El precedente del CLA</span><span class="pl">+</span></button><div class="bd"><div><p>El CLA híbrido llegó más o menos un año después del eléctrico, con el mismo 1.5 de cuatro cilindros. Con el VLE eléctrico presentado el 10 de marzo de 2026, el híbrido no debería llegar antes de la primavera o el verano de 2027.</p></div></div></div>
+<div class="w rv"><button aria-expanded="false"><span class="t">Un 2027 lleno</span><span class="pl">+</span></button><div class="bd"><div><p>En el segundo trimestre toca lanzar el VLS eléctrico y en 2027 también llega la nueva Sprinter sobre VAN.CA. Que el prototipo ya lleve la carrocería definitiva suele indicar que faltan entre 9 y 12 meses para presentarlo.</p></div></div></div>
+</div>
+</section>
+
+<style>
+.inside{position:relative;height:100svh;min-height:560px;overflow:hidden}
+.inside img{position:absolute;inset:-8% 0;width:100%;height:116%;object-fit:cover;will-change:transform}
+.inside::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,10,.9),rgba(7,8,10,0) 40%,rgba(7,8,10,0) 60%,rgba(7,8,10,.95))}
+.inside .pad{position:absolute;left:0;right:0;z-index:2}
+.inside .tp{top:calc(64px + env(safe-area-inset-top,0px))}
+.inside .bt{bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+.inside h2{margin:0;font-size:clamp(40px,10vw,96px)}
+.dots{display:flex;gap:8px}
+.dots button{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}
+.dots button::after{content:"";width:28px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);transition:background .3s,width .3s}
+.dots button[aria-current=true]::after{background:#fff;width:40px}
+</style>
+<section class="inside" id="dentro" aria-label="Interior">
+<img src="img/lounge.webp" alt="Asientos traseros del VLE" loading="lazy" id="inImg">
+<div class="pad tp"><h2 class="d rv">Por dentro,<br>igual.</h2><p class="lede rv" id="inTxt">JESMB dice que el híbrido no cambiará el interior: mismo salón trasero.</p></div>
+<div class="pad bt"><div class="dots" id="dots"><button aria-current="true" aria-label="Salón trasero"></button><button aria-label="Puesto de conducción"></button><button aria-label="Puertas abiertas"></button></div></div>
+</section>
+
+<style>
+.vls{display:grid;gap:12px;margin-top:32px}
+.vc{display:flex;justify-content:space-between;align-items:end;gap:16px;padding:22px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.vc b{display:block;font-size:18px}
+.vc small{color:var(--mute);font-size:14px}
+.vc span{font:900 clamp(22px,5vw,30px) Archivo,sans-serif;font-stretch:118%;letter-spacing:-.03em;white-space:nowrap;text-align:right}
+.signal{margin-top:72px;padding:28px 24px;border-radius:24px;background:var(--ink);color:var(--bg)}
+.signal .d{font-size:clamp(30px,7vw,56px);line-height:.95}
+.signal p{margin:14px 0 0;color:#3a3e46}
+@media(min-width:900px){.vls{grid-template-columns:repeat(3,1fr)}}
+</style>
+<section class="sec pad" id="vls">
+<h2 class="d rv">¿Y el VLS?</h2>
+<p class="lede rv">La versión más larga y lujosa del VLE.</p>
+<div class="vls">
+<div class="vc rv"><div><b>VLS eléctrico</b><small>Calendario de Mercedesblog</small></div><span>Mediados<br>2027</span></div>
+<div class="vc rv"><div><b>Maybach VLS</b><small>Solo eléctrico</small></div><span>Finales<br>2027</span></div>
+<div class="vc rv"><div><b>VLS híbrido</b><small>Mi estimación</small></div><span style="color:var(--fuel)">2028<br>o nunca</span></div>
+</div>
+<div class="signal rv" data-tilt style="position:relative"><i class="glare"></i><div class="d">Vigila la nueva Sprinter.</div><p>Comparte plataforma de combustión (VAN.CA) con el VLE híbrido. Si Mercedes enseña esa gama, el híbrido llega pocas semanas después.</p></div>
+</section>
+
+<style>
+footer{padding:40px max(20px,5vw) calc(40px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+footer .src{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 24px;margin:16px 0 24px}
+footer a{color:#c4c8ce;padding:8px 0;display:block}
+.end{font:900 clamp(56px,18vw,200px) Archivo,sans-serif;font-stretch:125%;letter-spacing:-.04em;line-height:.85;color:var(--ink);margin-bottom:28px}
+</style>
+<footer>
+<div class="end">VLE·H</div>
+<div>Fuentes</div>
+<div class="src">
+<a href="https://www.motor.es/noticias/mercedes-vle-hibrido-fotos-espia-2027-2026116588.html">Motor.es</a>
+<a href="https://www.carscoops.com/2026/10/mercedes-luxury-vle-minivan-spied-with-hybrid-power/">Carscoops</a>
+<a href="https://www.autoevolution.com/news/2027-mercedes-benz-vle-phev-shows-dual-filler-doors-exhaust-muffler-open-mesh-grille-276698.html">Autoevolution</a>
+<a href="https://www.jalopnik.com/2278937/mercedes-benz-vle-plug-in-hybrid-van-spy-shots/">Jalopnik</a>
+<a href="https://jesmb.de/36167/">JESMB</a>
+<a href="https://smartcar.cnmo.com/news/819269.html">CNMO</a>
+<a href="https://mercedesblog.com/an-almost-equally-busy-year-of-new-mercedes-models-in-2027/">Mercedesblog</a>
+<a href="https://www.elektroquatsch.de/artikel/mercedes-vle-qualitaetschecks-bremsen-marktstart">Elektroquatsch</a>
+</div>
+<p>Fotos: Mercedes-Benz AG, material de prensa del VLE eléctrico. Estimación independiente, diciembre de 2026. Mercedes-Benz no ha confirmado fechas ni versiones híbridas.</p>
+</footer>
+
+<script>
+{
+document.documentElement.classList.add('js');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>1-Math.pow(1-x,3);
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// floating draggable coin with inertia
+{const c=$('#coin');let x=innerWidth-98,y=innerHeight*.55,vx=0,vy=0,drag=false,ox=0,oy=0,lx=0,ly=0,moved=0,t0=0;
+const W=78;
+c.addEventListener('pointerdown',e=>{drag=true;moved=0;t0=performance.now();ox=e.clientX-x;oy=e.clientY-y;lx=e.clientX;ly=e.clientY;vx=vy=0;c.setPointerCapture(e.pointerId);c.classList.remove('hi')});
+c.addEventListener('pointermove',e=>{if(!drag)return;vx=(e.clientX-lx);vy=(e.clientY-ly);moved+=Math.abs(vx)+Math.abs(vy);lx=e.clientX;ly=e.clientY;x=e.clientX-ox;y=e.clientY-oy});
+const end=()=>{if(!drag)return;drag=false;if(moved<6&&performance.now()-t0<400){c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip');setTimeout(()=>c.classList.remove('flip'),950)}};
+c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip')}});
+let ph=0;
+(function loop(){ph+=.03;
+ if(!drag){x+=vx;y+=vy;vx*=.96;vy*=.96;
+  const mx=innerWidth-W,my=innerHeight-W,top=70;
+  if(x<0){x=0;vx=-vx*.7}if(x>mx){x=mx;vx=-vx*.7}if(y<top){y=top;vy=-vy*.7}if(y>my){y=my;vy=-vy*.7}}
+ const fy=drag?0:Math.sin(ph)*6;const rot=cl(vx*2,-40,40);
+ c.style.transform=`translate3d(${x}px,${y+fy}px,0) rotate(${rot}deg) scale(${drag?1.12:1})`;
+ requestAnimationFrame(loop)})();
+setTimeout(()=>{c.classList.add('hi');setTimeout(()=>c.classList.remove('hi'),3500)},3000);}
+// intro counter
+const ld=$('#ld');let n0=performance.now();
+(function lt(t){const p=cl((t-n0)/1400);ld.textContent=String(Math.round(ease(p)*100)).padStart(2,'0');if(p<1)requestAnimationFrame(lt)})(n0);
+setTimeout(()=>$('#intro').remove(),2600);
+
+// split titles into 3D words
+$$('h2.d').forEach(h=>{let i=0;h.innerHTML=h.innerHTML.split(/(<br>)/).map(part=>part==='<br>'?part:part.split(' ').filter(Boolean).map(w=>`<span class="w3"><b style="--i:${i++}">${w}</b></span>`).join(' ')).join('');if(!h.classList.contains('rv'))h.classList.add('rv')});
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+$$('.rv').forEach(el=>io.observe(el));
+
+// tilt on touch/pointer
+const gyro={x:0,y:0,on:false};
+$$('[data-tilt]').forEach(el=>{const g=el.querySelector('.glare');
+ const mv=e=>{const r=el.getBoundingClientRect();const px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;el.classList.add('live');el.style.transform=`perspective(900px) rotateY(${(px-.5)*16}deg) rotateX(${(.5-py)*14}deg) scale(1.02)`;el.style.setProperty('--gx',px*100+'%');el.style.setProperty('--gy',py*100+'%')};
+ const lv=()=>{el.classList.remove('live');el.style.transform=''};
+ el.addEventListener('pointermove',mv);el.addEventListener('pointerdown',mv);el.addEventListener('pointerleave',lv);el.addEventListener('pointerup',lv);el.addEventListener('pointercancel',lv)});
+// gyroscope
+const gb=$('#gyro');
+const onOri=e=>{gyro.x=cl((e.gamma||0)/30,-1,1);gyro.y=cl(((e.beta||45)-45)/30,-1,1)};
+gb.addEventListener('click',async()=>{if(gyro.on){removeEventListener('deviceorientation',onOri);gyro.on=false;gyro.x=gyro.y=0;gb.setAttribute('aria-pressed','false');return}
+ try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')return}}catch(err){return}
+ addEventListener('deviceorientation',onOri);gyro.on=true;gb.setAttribute('aria-pressed','true')});
+addEventListener('pointermove',e=>{if(gyro.on||e.pointerType!=='mouse')return;gyro.x=(e.clientX/innerWidth-.5)*1.4;gyro.y=(e.clientY/innerHeight-.5)*1.4});
+// coverflow
+const cxEl=$('#cx');
+function cover(){const c=cxEl.getBoundingClientRect(),mid=c.left+c.width/2;cxEl.querySelectorAll('.mc').forEach(m=>{const r=m.getBoundingClientRect();const d=cl(((r.left+r.width/2)-mid)/r.width,-1.5,1.5);m.style.transform=`rotateY(${d*-28}deg) translateZ(${-Math.abs(d)*80}px) scale(${1-Math.abs(d)*.06})`;m.style.opacity=1-Math.abs(d)*.35})}
+cxEl.addEventListener('scroll',()=>requestAnimationFrame(cover),{passive:true});addEventListener('resize',cover);
+// spin state
+let drag=0,dragV=0,dragging=false,lx=0;
+const stage=$('#stage'),car=$('#car'),deg=$('#deg'),side=$('#side');
+stage.addEventListener('pointerdown',e=>{dragging=true;lx=e.clientX;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lx;lx=e.clientX;dragV=dx*.45;drag+=dragV});
+const up=()=>{dragging=false};stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+
+// date
+const b1=$('#b1'),b2=$('#b2'),b3=$('#b3');
+
+function sec(el){const r=el.getBoundingClientRect();return cl(-r.top/(r.height-innerHeight))}
+const hero=$('#heroPh'),inImg=$('#inImg'),bar=$('#bar'),spinS=$('#spin'),dateS=$('#fecha'),inS=$('#dentro');
+function frame(){
+ const st=scrollY,H=document.documentElement.scrollHeight-innerHeight;
+ bar.style.transform=`scaleX(${H>0?st/H:0})`;
+ if(!reduce){
+  const hp=cl(st/innerHeight);hero.style.transform=`scale(${1.12-.12*hp+.04}) translate3d(${gyro.x*-14}px,${hp*12}%,0) rotateX(${hp*14+gyro.y*3}deg) rotateY(${gyro.x*4}deg)`;
+  $('#ht').style.transform=`translate3d(${gyro.x*10}px,${gyro.y*8}px,0) rotateY(${gyro.x*-5}deg)`;
+  const ir=inS.getBoundingClientRect();if(ir.bottom>0&&ir.top<innerHeight){const q=(innerHeight-ir.top)/(innerHeight+ir.height);inImg.style.transform=`translateY(${(q-.5)*-10}%)`}
+ }
+ // spin: 0..180 from scroll plus drag
+ if(!dragging){dragV*=.92;drag+=dragV;}
+ const sp=sec(spinS);let a=ease(cl((sp-.08)/.84))*180+drag;
+ const tilt=Math.sin(a*Math.PI/180)*-6;
+ car.style.transform=`rotateY(${a+gyro.x*12}deg) rotateX(${tilt*.3+6+gyro.y*-6}deg) scale(${.9+.1*Math.cos(a*Math.PI/90)**2})`;
+ car.style.setProperty('--sw',(((a%180)+180)%180/180*240-120)+'%');
+ const an=((Math.round(a)%360)+360)%360;deg.textContent=an+'°';
+ const back=an>90&&an<270;
+ side.textContent=back?'Trasera. Aquí irían la tapa de gasolina y el escape.':'Frontal. Aquí el híbrido llevará la parrilla abierta.';
+ // date
+ const dp=sec(dateS);
+ const f=(p,dx)=>{const e=ease(cl(p));return `translateX(${(1-e)*dx}vw) rotateX(${(1-e)*-100}deg) rotateY(${(1-e)*(dx>0?-40:40)}deg)`};
+ b1.style.transform=f(dp*3,-110);b2.style.transform=f(dp*3-.35,110);b3.style.transform=f(dp*3-.7,-110);
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// clues
+const clues=[['Parrilla abierta','Detrás de la parrilla se ve un radiador. En un eléctrico puro no tendría sentido: hay un motor de gasolina que refrigerar.'],
+['Tapa de gasolina','En la aleta trasera izquierda aparece una tapa de combustible. El VLE eléctrico no tiene depósito.'],
+['Toma de carga','Está en el lado derecho. Con gasolina y enchufe a la vez, lo más lógico es un híbrido enchufable (PHEV).'],
+['Escape','Bajo el paragolpes trasero asoma un silenciador. Prueba definitiva de que hay motor de combustión.']];
+const sheet=$('#sheet'),scrim=$('#scrim');
+const open=k=>{$('#shT').textContent=clues[k][0];$('#shP').textContent=clues[k][1];sheet.classList.add('on');scrim.classList.add('on');$('#shX').focus({preventScroll:true})};
+const close=()=>{sheet.classList.remove('on');scrim.classList.remove('on')};
+$$('.hs').forEach(b=>b.addEventListener('click',()=>open(+b.dataset.k)));
+$('#shX').addEventListener('click',close);scrim.addEventListener('click',close);
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+let sy0=null;sheet.addEventListener('touchstart',e=>sy0=e.touches[0].clientY,{passive:true});
+sheet.addEventListener('touchend',e=>{if(sy0!==null&&e.changedTouches[0].clientY-sy0>60)close();sy0=null});
+const setView=v=>{$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));$('#imF').classList.toggle('hide',v!=='f');$('#imR').classList.toggle('hide',v!=='r');$$('.hs').forEach(h=>h.classList.toggle('off',h.dataset.v!==v))};
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+
+// compare
+const M={m:['No','Pocos','1.5T','Motor.es','Sin enchufe: el motor eléctrico va dentro del cambio, como en el CLA. Lo cree <strong>Motor.es</strong>.'],
+p:['Sí','~100','1.5T + batería','3 medios','Gasolina y toma de carga a la vez. Lo ven así <strong>Autoevolution, Jalopnik y Carbuzz</strong>, y en China hablan de unos 100 km en eléctrico. Es la opción que más encaja.']};
+const seg=$('#seg');
+const setM=m=>{seg.classList.toggle('r',m==='p');['s1','s2','s3','s4'].forEach((id,i)=>{const el=$('#'+id);el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.8,0,1)'});el.textContent=M[m][i]});$('#verd').innerHTML=M[m][4]};
+$$('#seg button').forEach(b=>b.addEventListener('click',()=>setM(b.dataset.m)));setM('p');
+
+// countdown
+const T=new Date(2027,5,15,10,0,0);
+const pad=v=>String(v).padStart(2,'0');
+const tick=()=>{let s=Math.max(0,Math.floor((T-new Date())/1000));const d=Math.floor(s/86400);s%=86400;$('#cdD').textContent=d;$('#cdH').textContent=pad(Math.floor(s/3600));$('#cdM').textContent=pad(Math.floor(s%3600/60));$('#cdS').textContent=pad(s%60)};
+tick();setInterval(tick,1000);
+
+// media cards: months from Jan 2027, 24 months
+const Mo=(y,m)=>(y-2027)*12+(m-1);
+const rows=[
+['Mi estimación','España','Presentación el 15 de junio de 2027 y entregas de noviembre a febrero.',[Mo(2027,6),Mo(2027,7)],[Mo(2027,11),Mo(2028,3)],1],
+['Carscoops','EE. UU.','Presentación a principios de 2027 y entregas en la segunda mitad.',[Mo(2027,1),Mo(2027,4)],[Mo(2027,7),Mo(2028,1)]],
+['Autoevolution','EE. UU.','Estreno del enchufable en el primer semestre de 2027.',[Mo(2027,1),Mo(2027,7)],[Mo(2027,10),Mo(2028,1)]],
+['Motor.es','España','Anuncio en el primer semestre y llegada a concesionarios en el segundo.',[Mo(2027,1),Mo(2027,7)],[Mo(2027,7),Mo(2028,1)]],
+['CNMO','China','Lanzamiento en 2027 y entrada en el mercado en la segunda mitad.',[Mo(2027,1),Mo(2028,1)],[Mo(2027,7),Mo(2028,1)]],
+['Weibo','China, PHEV','Preventa como pronto en la segunda mitad de 2027, entregas a principios de 2028.',[Mo(2027,7),Mo(2028,1)],[Mo(2028,1),Mo(2028,4)]],
+['JESMB','Alemania','Entregas no antes de finales de 2027 o principios de 2028.',null,[Mo(2027,11),Mo(2028,3)]]];
+const pc=v=>(v/24*100).toFixed(2)+'%';
+const bar2=(w,c)=>w?`<span class="${c}" style="left:${pc(w[0])};width:calc(${pc(w[1]-w[0])} + 6px)"></span>`:'';
+const cx=$('#cx');
+cx.innerHTML=rows.map(r=>`<article class="mc${r[5]?' me':''}"><div><div class="who">${r[0]}</div><div class="where">${r[1]}</div></div><p>${r[2]}</p><div class="tl">${bar2(r[3],'r')}${bar2(r[4],'x')}</div><div class="ax"><span>ene 27</span><span>jul 27</span><span>ene 28</span><span>jul 28</span></div></article>`).join('');
+cover();
+const step=d=>{const c=cx.querySelector('.mc');cx.scrollBy({left:d*(c.offsetWidth+14),behavior:'smooth'})};
+$('#pv').addEventListener('click',()=>step(-1));$('#nx').addEventListener('click',()=>step(1));
+
+// accordion
+$$('.w button').forEach(b=>b.addEventListener('click',()=>{const w=b.parentElement,on=!w.classList.contains('on');w.classList.toggle('on',on);b.setAttribute('aria-expanded',on)}));
+
+// interior switcher
+const ins=[['img/lounge.webp','JESMB dice que el híbrido no cambiará el interior: mismo salón trasero.','Asientos traseros del VLE'],['img/cockpit.webp','Y la misma pantalla de lado a lado con MB.OS, que la plataforma VAN.CA también usa.','Puesto de conducción del VLE'],['img/doors.webp','Dos puertas correderas eléctricas, como en el eléctrico.','VLE con las puertas abiertas']];
+let ii=0;
+const setIn=i=>{ii=i;inImg.animate([{opacity:.2},{opacity:1}],{duration:600});inImg.src=ins[i][0];inImg.alt=ins[i][2];$('#inTxt').textContent=ins[i][1];$$('#dots button').forEach((b,k)=>b.setAttribute('aria-current',k===i))};
+$$('#dots button').forEach((b,i)=>b.addEventListener('click',()=>setIn(i)));
+let ix0=null;inS.addEventListener('touchstart',e=>ix0=e.touches[0].clientX,{passive:true});
+inS.addEventListener('touchend',e=>{if(ix0===null)return;const dx=e.changedTouches[0].clientX-ix0;if(Math.abs(dx)>50)setIn((ii+(dx<0?1:-1)+3)%3);ix0=null});
+addEventListener('keydown',e=>{const r=cx.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}});
+}
+</script>
+</body>
+</html>
